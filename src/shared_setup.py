@@ -21,6 +21,10 @@ import torchvision
 import torchvision.transforms as T
 from torch.utils.data import DataLoader, Subset
 
+# Library versions, so the results can be reproduced with the same setup
+print("PyTorch:", torch.__version__, "| torchvision:", torchvision.__version__,
+      "| NumPy:", np.__version__, "| pandas:", pd.__version__)
+
 
 # Training settings used in all exercises
 SEED = 42
