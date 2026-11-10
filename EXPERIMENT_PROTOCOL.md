@@ -11,14 +11,9 @@ Every experiment in this coursework follows these rules. The marking rubric rewa
 
 ## 2. Start every notebook the same way
 
-Copy the first four cells of `notebooks/Ex2_CNN.ipynb` into your notebook:
+Copy **Sections 1 to 3** (Setup, Data, Helper functions) from `notebooks/Ex2_CNN.ipynb` into your notebook, then change the title cell to your exercise. The same code is in `src/shared_setup.py`.
 
-1. Title cell (change it to your exercise and list the brief requirements it covers)
-2. **Storage** cell (mounts Google Drive)
-3. **Shared setup** markdown cell
-4. **Shared setup** code cell (identical to `src/shared_setup.py`)
-
-**Do not edit the shared setup cell.** If you need a change, tell Kasundi. It must stay identical in all four notebooks.
+**Do not edit these sections.** If you need a change, tell Kasundi. They must stay identical in all four notebooks.
 
 ## 3. Fixed settings (never change these)
 
@@ -38,20 +33,21 @@ Copy the first four cells of `notebooks/Ex2_CNN.ipynb` into your notebook:
 Always use the shared functions, in this order:
 
 ```python
-model = build_model(MyModel)                 # seeds first -> identical starting weights
-hist = train_model(model, train_loader, val_loader, name="Ex1 MLP")
-plot_curves(hist, "Exercise 1: MLP", save_as="ex1_mlp_curves.png")
-final = final_evaluation(model, train_eval_loader, val_loader, test_loader)
-save_run("ex1_mlp", "Ex1", model, hist, final, notes="3072-512-256-10, ReLU")
+mlp = create_model(MLP)                                  # same starting weights every time
+mlp_history = train_model(mlp, train_loader, val_loader, name="MLP")
+plot_history(mlp_history, "MLP", filename="ex1_mlp_curves.png")
+mlp_results = test_model(mlp)                            # the only use of the test set
+save_results("ex1_mlp", "Ex1", mlp, mlp_history, mlp_results,
+             description="3 fully connected layers: 3072-512-256-10")
 ```
 
-* Create models **only** with `build_model(...)`, never `MyModel()` directly.
+* Create models **only** with `create_model(...)`, never `MLP()` directly.
 * Train **only** with `train_model(...)`. Don't write your own training loop.
-* For augmentation (Ex3), make new loaders with `get_loaders(train_tf=...)`. Validation and test loaders never get augmentation.
+* For augmentation (Ex3), make new loaders with `get_loaders(train_transform=...)`. Validation and test images never get augmentation.
 
 ## 5. The test set rule
 
-* The test set is used **only** inside `final_evaluation`, once per finished model.
+* The test set is used **only** inside `test_model`, once per finished model.
 * Never pick a model, epoch or setting by looking at test accuracy. **Compare and choose using validation accuracy.**
 * Breaking this rule is the fastest way to lose marks: the brief states it explicitly.
 
@@ -59,10 +55,10 @@ save_run("ex1_mlp", "Ex1", model, hist, final, notes="3072-512-256-10, ReLU")
 
 | Item | Format | Examples |
 |---|---|---|
-| Run name (`save_run`) | `ex<N>_<what>` lowercase | `ex1_mlp`, `ex2_cnn_baseline`, `ex3_dropout`, `ex4_width_64` |
-| Figure file (`save_as`) | `ex<N>_<what>_<chart>.png` | `ex1_mlp_curves.png`, `ex3_gap_bar.png` |
-| Figure title | `Exercise N: <description>` | `Exercise 3: Dropout` |
-| Model class | CamelCase | `MLP`, `BaselineCNN` |
+| Run name (`save_results`) | `ex<N>_<what>` lowercase | `ex1_mlp`, `ex2_cnn`, `ex3_dropout`, `ex4_width_64` |
+| Figure file (`filename`) | `ex<N>_<what>_<chart>.png` | `ex1_mlp_curves.png`, `ex3_gap_bar.png` |
+| Figure title | Short model name | `MLP`, `CNN with dropout` |
+| Model class | CamelCase | `MLP`, `CNN` |
 
 The Ex2 comparison loads `results/ex1_mlp.json`, so **Ex1 must use the run name `ex1_mlp`**.
 
