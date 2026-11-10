@@ -1,0 +1,14 @@
+# Dataset (torchvision downloads it automatically - ~170 MB)
+data/
+
+# Model weights
+*.pth
+*.pt
+
+# Python / Jupyter caches
+__pycache__/
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
