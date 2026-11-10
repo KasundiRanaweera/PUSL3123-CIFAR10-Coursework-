@@ -1,11 +1,15 @@
 # ==========================================================================
 # PUSL3123 - Assessment 1 | SHARED SETUP
-# Paste this as the first cell(s) of EVERY exercise notebook so that all
+# Paste this as the first cell of EVERY exercise notebook so that all
 # experiments use identical data splits, seeds and training procedures.
 # ==========================================================================
 
+import csv
+import json
+import os
 import random
 import time
+from datetime import datetime
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -54,6 +58,12 @@ STD = (0.2470, 0.2435, 0.2616)
 # Evaluation transform: tensor conversion + normalisation only (no augmentation)
 eval_tf = T.Compose([T.ToTensor(), T.Normalize(MEAN, STD)])
 
+# Output folders (results = metrics files, figures = report charts)
+RESULTS_DIR = "results"
+FIGURES_DIR = "figures"
+os.makedirs(RESULTS_DIR, exist_ok=True)
+os.makedirs(FIGURES_DIR, exist_ok=True)
+
 
 # --------------------------------------------------------------------------
 # 3. Data loading
@@ -93,8 +103,17 @@ def get_loaders(train_tf=eval_tf, batch_size=BATCH_SIZE):
 
 
 # --------------------------------------------------------------------------
-# 4. Helper functions
+# 4. Model building, training and evaluation
 # --------------------------------------------------------------------------
+def build_model(model_cls, *args, **kwargs):
+    """
+    Seed first, THEN construct the model, so every experiment starts from
+    identical initial weights. Always create models through this function.
+    """
+    set_seed()
+    return model_cls(*args, **kwargs).to(DEVICE)
+
+
 def count_params(model: nn.Module) -> int:
     """Number of trainable parameters."""
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -117,9 +136,13 @@ def evaluate(model, loader, criterion=nn.CrossEntropyLoss()):
 def train_model(model, train_loader, val_loader, epochs=EPOCHS, lr=LR, name="model"):
     """
     Trains with Adam + cross-entropy and records loss/accuracy each epoch.
-    Returns a history dict used for plots and tables.
+    The seed and the shuffle order are reset first, so two experiments differ
+    ONLY in the thing being tested. Returns a history dict for plots/tables.
     """
-    set_seed()  # same initial conditions for every experiment
+    set_seed()
+    if getattr(train_loader, "generator", None) is not None:
+        train_loader.generator.manual_seed(SEED)   # identical batch order every run
+
     model = model.to(DEVICE)
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=lr)
@@ -154,7 +177,28 @@ def train_model(model, train_loader, val_loader, epochs=EPOCHS, lr=LR, name="mod
     return hist
 
 
-def plot_curves(hist, title):
+def final_evaluation(model, train_eval_loader, val_loader, test_loader):
+    """
+    Evaluates the FINISHED model once on clean training data, validation data
+    and the test set. This is the only place the test set is used - never
+    during training, tuning or choosing between models.
+    """
+    tr_loss, tr_acc = evaluate(model, train_eval_loader)
+    va_loss, va_acc = evaluate(model, val_loader)
+    te_loss, te_acc = evaluate(model, test_loader)
+    final = {"train_loss": tr_loss, "train_acc": tr_acc,
+             "val_loss": va_loss, "val_acc": va_acc,
+             "test_loss": te_loss, "test_acc": te_acc,
+             "gap_train_test": tr_acc - te_acc}
+    print(f"Train acc {tr_acc:.2f}% | Val acc {va_acc:.2f}% | "
+          f"Test acc {te_acc:.2f}% | Train-test gap {tr_acc - te_acc:.2f} pts")
+    return final
+
+
+# --------------------------------------------------------------------------
+# 5. Plotting
+# --------------------------------------------------------------------------
+def plot_curves(hist, title, save_as=None):
     """Training vs validation loss and accuracy, side by side."""
     ep = range(1, len(hist["train_loss"]) + 1)
     fig, ax = plt.subplots(1, 2, figsize=(12, 4))
@@ -168,12 +212,56 @@ def plot_curves(hist, title):
         a.legend()
         a.grid(alpha=0.3)
     plt.tight_layout()
+    if save_as:
+        fig.savefig(os.path.join(FIGURES_DIR, save_as), dpi=200, bbox_inches="tight")
     plt.show()
     return fig
 
 
 # --------------------------------------------------------------------------
-# 5. Sanity check - load data and show sample images
+# 6. Results logging - every run is saved so the report numbers can be
+#    traced back to the code (code-report consistency)
+# --------------------------------------------------------------------------
+SUMMARY_FIELDS = ["timestamp", "exercise", "run", "params", "epochs", "lr",
+                  "batch_size", "seed", "train_time_s", "train_acc", "val_acc",
+                  "test_acc", "gap_train_test", "train_loss", "val_loss", "notes"]
+
+
+def save_run(run, exercise, model, hist, final, notes=""):
+    """
+    Saves one experiment:
+      - results/<run>.json   full per-epoch history + final metrics + settings
+      - results/summary.csv  one row per run (re-running a run replaces its row)
+    """
+    record = {
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+        "exercise": exercise, "run": run, "params": count_params(model),
+        "epochs": len(hist["train_loss"]), "lr": LR, "batch_size": BATCH_SIZE,
+        "seed": SEED, "train_time_s": round(hist["train_time_s"], 1),
+        "notes": notes, "final": final, "history": hist,
+    }
+    with open(os.path.join(RESULTS_DIR, f"{run}.json"), "w") as f:
+        json.dump(record, f, indent=2)
+
+    row = {k: record.get(k, "") for k in SUMMARY_FIELDS}
+    row.update({k: round(final[k], 4) for k in
+                ("train_acc", "val_acc", "test_acc", "gap_train_test", "train_loss", "val_loss")})
+
+    path = os.path.join(RESULTS_DIR, "summary.csv")
+    rows = []
+    if os.path.exists(path):
+        with open(path, newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["run"] != run]
+    rows.append(row)
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=SUMMARY_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Saved results/{run}.json and updated results/summary.csv")
+
+
+# --------------------------------------------------------------------------
+# 7. Sanity check - load data and show sample images
 # --------------------------------------------------------------------------
 train_loader, val_loader, test_loader, train_eval_loader = get_loaders()
 

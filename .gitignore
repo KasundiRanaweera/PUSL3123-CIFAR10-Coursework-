@@ -12,3 +12,9 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Per-person run summary (Kasundi rebuilds the combined table)
+results/summary.csv
+
+# Local model checkpoints folder
+checkpoints/
