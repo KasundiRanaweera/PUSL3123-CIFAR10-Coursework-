@@ -7,6 +7,7 @@ regularisation (dropout, data augmentation), and the effect of model width and d
 
 | Folder | Contents |
 |---|---|
+| `docs/` | Assessment brief (PDF) and the requirements and marking checklist |
 | `notebooks/` | One Jupyter notebook per exercise (`Ex1_MLP`, `Ex2_CNN`, `Ex3_Regularisation`, `Ex4_Width_Depth`) |
 | `src/` | Shared setup code used by every notebook (data split, seeds, training and evaluation) |
 | `results/` | Saved metrics (JSON/CSV) from every training run |

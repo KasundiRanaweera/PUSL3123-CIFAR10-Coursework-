@@ -2,6 +2,8 @@
 
 Every experiment in this coursework follows these rules. The marking rubric rewards **controlled comparisons**, so any difference between two runs must come only from the thing being tested. If something here doesn't fit your exercise, ask Kasundi before changing it.
 
+Before opening a Pull Request, check your work against `docs/ASSESSMENT1_REQUIREMENTS.md`.
+
 ## 1. Environment
 
 * Run everything in **Google Colab** with *Runtime → Change runtime type → T4 GPU*.
