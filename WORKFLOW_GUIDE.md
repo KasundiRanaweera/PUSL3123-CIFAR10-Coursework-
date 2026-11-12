@@ -60,7 +60,7 @@ git pull
 **Open your notebook:**
 1. Go to colab.research.google.com → File → Open notebook → **GitHub** tab.
 2. Choose the repo, change the branch to **yours**, and click your notebook.
-3. If it doesn't exist yet, open `notebooks/Ex2_CNN.ipynb` from `main`, then *File → Save a copy in GitHub* to your branch with your notebook's name. Delete the Ex2-specific sections and keep **Sections 1–3** unchanged.
+3. If it doesn't exist yet, open `notebooks/Ex2_CNN.ipynb` from `main`, then *File → Save a copy in GitHub* to your branch with your notebook's name. Delete the Ex2-specific sections and keep **Sections 1–7** unchanged.
 
 **Run it:**
 1. Runtime → Change runtime type → **T4 GPU** → Save.
@@ -124,5 +124,5 @@ git push
 | No T4 available | Free GPU limit reached; try again later |
 | `git push` rejected | Run `git pull` first, then push again |
 | Merge conflict in a notebook | Don't fix it yourself. Message Kasundi |
-| Results different from before | Check you didn't change Sections 1–3. Results should be identical on a re-run |
+| Results different from before | Check you didn't change Sections 1–7. Results should be identical on a re-run |
 | Stuck for more than a day | Message Kasundi straight away |

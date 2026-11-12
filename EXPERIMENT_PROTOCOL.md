@@ -11,7 +11,7 @@ Every experiment in this coursework follows these rules. The marking rubric rewa
 
 ## 2. Start every notebook the same way
 
-Copy **Sections 1 to 3** (Setup, Data, Helper functions) from `notebooks/Ex2_CNN.ipynb` into your notebook, then change the title cell to your exercise. The same code is in `src/shared_setup.py`.
+Copy **Sections 1 to 7** (Setup to Helper functions) from `notebooks/Ex2_CNN.ipynb` into your notebook, then change the title cell to your exercise. The same code is in `src/shared_setup.py`. The code follows the style of the module labs (Lab 04 MLP and Lab 05 CNN), so use those labs as your reference.
 
 **Do not edit these sections.** If you need a change, tell Kasundi. They must stay identical in all four notebooks.
 
@@ -23,7 +23,7 @@ Copy **Sections 1 to 3** (Setup, Data, Helper functions) from `notebooks/Ex2_CNN
 | Seed | 42 |
 | Optimiser | Adam |
 | Learning rate | 0.001 |
-| Batch size | 128 |
+| Batch size | 64 |
 | Epochs | 20 |
 | Loss | Cross-entropy |
 | Normalisation | CIFAR-10 per-channel mean and std |
@@ -33,7 +33,7 @@ Copy **Sections 1 to 3** (Setup, Data, Helper functions) from `notebooks/Ex2_CNN
 Always use the shared functions, in this order:
 
 ```python
-mlp = create_model(MLP)                                  # same starting weights every time
+mlp = create_model(CifarMLP)                                  # same starting weights every time
 mlp_history = train_model(mlp, train_loader, val_loader, name="MLP")
 plot_history(mlp_history, "MLP", filename="ex1_mlp_curves.png")
 mlp_results = test_model(mlp)                            # the only use of the test set
@@ -41,9 +41,10 @@ save_results("ex1_mlp", "Ex1", mlp, mlp_history, mlp_results,
              description="3 fully connected layers: 3072-512-256-10")
 ```
 
-* Create models **only** with `create_model(...)`, never `MLP()` directly.
+* Create models **only** with `create_model(...)`, never `CifarMLP()` directly.
 * Train **only** with `train_model(...)`. Don't write your own training loop.
-* For augmentation (Ex3), make new loaders with `get_loaders(train_transform=...)`. Validation and test images never get augmentation.
+* For augmentation (Ex3), make new datasets and loaders with `make_datasets(use_augmentation=True)` and `make_loaders(...)`. Validation and test images never get augmentation.
+* Build models like the labs: `self.features` (layers with `nn.Sequential`), `self.flatten`, `self.classifier`, with a comment on each trainable layer.
 
 ## 5. The test set rule
 
@@ -58,7 +59,7 @@ save_results("ex1_mlp", "Ex1", mlp, mlp_history, mlp_results,
 | Run name (`save_results`) | `ex<N>_<what>` lowercase | `ex1_mlp`, `ex2_cnn`, `ex3_dropout`, `ex4_width_64` |
 | Figure file (`filename`) | `ex<N>_<what>_<chart>.png` | `ex1_mlp_curves.png`, `ex3_gap_bar.png` |
 | Figure title | Short model name | `MLP`, `CNN with dropout` |
-| Model class | CamelCase | `MLP`, `CNN` |
+| Model class | CamelCase | `CifarMLP`, `CifarCNN` |
 
 The Ex2 comparison loads `results/ex1_mlp.json`, so **Ex1 must use the run name `ex1_mlp`**.
 
