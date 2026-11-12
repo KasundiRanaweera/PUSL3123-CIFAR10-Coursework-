@@ -49,6 +49,8 @@ EPOCHS = 20
 LEARNING_RATE = 0.001
 VAL_SIZE = 5000
 
+# Short class labels for plots. Official CIFAR-10 names: airplane, automobile,
+# bird, cat, deer, dog, frog, horse, ship, truck
 CLASSES = ["plane", "car", "bird", "cat", "deer",
            "dog", "frog", "horse", "ship", "truck"]
 
@@ -346,6 +348,8 @@ def test_model(model):
     """
     Final evaluation of a finished model. This is the only place we use the test set.
     Training accuracy is measured on clean training images (no augmentation).
+    It uses the notebook's train_eval_loader, val_loader and test_loader, so every
+    model is evaluated on exactly the same images.
     """
     train_loss, train_acc = evaluate(model, train_eval_loader)
     val_loss, val_acc = evaluate(model, val_loader)
