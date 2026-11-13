@@ -92,6 +92,12 @@ print("Test images:", len(test_dataset))
 print("One image shape:", image.shape)
 print("Label:", label, f"({CLASSES[label]})")
 
+# Undo the normalisation to check the original pixel range (as in Labs 04/05)
+raw_image = image * torch.tensor(STD).view(3, 1, 1) + torch.tensor(MEAN).view(3, 1, 1)
+print("Image dtype:", image.dtype)
+print(f"Pixel range before normalisation: {raw_image.min().item():.3f} to {raw_image.max().item():.3f}")
+print(f"Pixel range after normalisation:  {image.min().item():.3f} to {image.max().item():.3f}")
+
 
 train_targets = torch.tensor(full_train_dataset.targets)
 test_targets = torch.tensor(test_dataset.targets)
