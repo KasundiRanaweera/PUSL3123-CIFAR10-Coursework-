@@ -8,6 +8,9 @@ and the helper functions used by all experiments.
 
 import os
 
+# Make GPU matrix multiplications deterministic, so every run gives identical results.
+# This must be set before PyTorch first uses the GPU.
+os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 import json
 import random
 import time
@@ -33,6 +36,8 @@ def set_seed(seed=SEED):
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+    # Use deterministic algorithms where PyTorch has them; warn instead of failing otherwise
+    torch.use_deterministic_algorithms(True, warn_only=True)
 
 
 set_seed()
