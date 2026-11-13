@@ -47,7 +47,7 @@ Every exercise section needs: **architecture and setup → results (table and fi
 
 ## 2. Exercise 1: MLP
 
-*(To complete after the Ex1 run.)*
+*(Numbers: see `results/report_tables.md`.)*
 
 * **Architecture:** Flatten (3,072) → Linear 512 + ReLU → Linear 256 + ReLU → Linear 10. Three trainable layers, **1,707,274 parameters**.
 * **Choices and reasons:** ReLU avoids vanishing gradients (Lecture 4) and matches the CNN; cross-entropy; Adam; hidden sizes shrink towards the 10 outputs.
@@ -76,22 +76,22 @@ Every exercise section needs: **architecture and setup → results (table and fi
 
 | Metric | Value |
 |---|---:|
-| Training accuracy (final, clean images) | 92.57% |
-| Validation accuracy | 68.98% |
-| **Test accuracy** | **68.46%** |
-| Train–test gap | 24.11 points |
-| Lowest validation loss | epoch 6 (0.842) |
-| Final validation loss (epoch 20) | 1.326 |
-| Final training loss (clean images) | 0.214 |
-| Training time (T4 GPU) | 4.5 min |
+| Training accuracy (final, clean images) | 92.30% |
+| Validation accuracy | 68.94% |
+| **Test accuracy** | **69.10%** |
+| Train–test gap | 23.20 points |
+| Lowest validation loss | epoch 6 (0.852) |
+| Final validation loss (epoch 20) | 1.323 |
+| Final training loss (clean images) | 0.218 |
+| Training time (T4 GPU) | 16.1 min (deterministic settings) |
 
 **Figure:** `figures/report/ex2_cnn_curves.png` (Figure: CNN learning curves, epoch 6 marked).
 
 **Key observations to write up:**
 
-1. **Overfitting from epoch 6.** Validation loss falls to 0.842 at epoch 6, then rises to 1.326 by epoch 20, while training loss keeps falling. Validation accuracy flattens at about 69–72% while training accuracy keeps rising to over 90%. This is the textbook sign of overfitting: training error falls while validation error rises, and the learning curves diverge (Lecture 3). It motivates Exercise 3.
-2. **Validation ≈ test (68.98% vs 68.46%).** The held-out validation set is a reliable stand-in for the test set, which justifies choosing models with it.
-3. **Epoch 1: validation (62.4%) above training (53.5%).** Training accuracy is averaged during the epoch while the weights are still poor; validation uses the improved end-of-epoch weights.
+1. **Overfitting from epoch 6.** Validation loss falls to 0.852 at epoch 6, then rises to 1.323 by epoch 20, while training loss keeps falling. Validation accuracy flattens at about 69–72% while training accuracy keeps rising to over 90%. This is the textbook sign of overfitting: training error falls while validation error rises, and the learning curves diverge (Lecture 3). It motivates Exercise 3.
+2. **Validation ≈ test (68.94% vs 69.10%).** The held-out validation set is a reliable stand-in for the test set, which justifies choosing models with it.
+3. **Epoch 1: validation (62.0%) above training (53.6%).** Training accuracy is averaged during the epoch while the weights are still poor; validation uses the improved end-of-epoch weights.
 4. **Where the parameters are:** 68% of the parameters (40,970) are in the single fully connected layer, yet the two conv layers (19,392 together) do the feature extraction.
 
 **Discussion: how convolution influences feature learning (brief requirement 5):**
@@ -100,15 +100,16 @@ Every exercise section needs: **architecture and setup → results (table and fi
 * **Weight sharing:** the same filter is applied at every position, so a pattern learned in one place is recognised anywhere. This needs far fewer parameters than a fully connected layer (Conv 1 has only 896).
 * **Hierarchy:** Conv 1 finds simple patterns; Conv 2 combines them into more complex shapes (the "automatic feature extractor" in LeCun et al., 1998; Lecture 5).
 * **Pooling:** keeps the strongest response in each region, adding some tolerance to small shifts and halving the size of the feature maps.
-* **Result:** *(after Ex1)* compare the CNN's accuracy and parameter count with the MLP's. Expected: much higher accuracy with about 28 times fewer parameters.
+* **Result:** CNN 69.10% vs MLP 50.95% test accuracy (+18.15 points) with 28.3 times fewer parameters. Better on every class (+11.9 cat to +25.5 deer). Main confusions: cat↔dog, bird→deer, truck→car. But about 3.3 times more multiply-adds per image (5.6M vs 1.7M), so 16.1 vs 4.4 min training.
+* **Visual evidence:** Conv 1 filters = small colour/contrast detectors; Conv 1 maps follow the horse's edges; Conv 2 maps are sparser and respond to parts (legs, ground); MLP FC1 weights are noisy whole-image templates.
 
-**Still to add (T09, T12):** MLP vs CNN figure (`figures/report/ex2_mlp_vs_cnn.png`), per-class accuracy, confusion matrix, first-layer filters and feature maps.
+**Ex2 figures (in `figures/`):** `ex2_mlp_vs_cnn.png`, `ex2_per_class.png` (per-class bars + confusion matrix), `ex2_conv1_filters.png`, `ex2_feature_maps.png`, `ex2_mlp_fc1_weights.png`.
 
 ## 4. Exercise 3: Regularisation
 
 *(To complete after the Ex3 runs.)*
 
-* **Baseline:** the unchanged Ex2 CNN (`ex2_cnn`: 92.57% train, 68.46% test, gap 24.11).
+* **Baseline:** the unchanged Ex2 CNN (`ex2_cnn`: 92.30% train, 69.10% test, gap 23.20).
 * **Dropout:** `nn.Dropout(p=0.5)` before the fully connected layer (as in Lab 05), since that layer holds most parameters and is where memorisation happens. Dropout randomly switches off activations during training, so the network can't rely on any single feature (Srivastava et al., 2014). It is turned off at test time by `model.eval()`.
 * **Augmentation:** `RandomAffine(degrees=10, translate=(0.1, 0.1))` (as in Lab 05) plus `RandomHorizontalFlip`. Flips are valid for CIFAR-10 objects (a mirrored car is still a car), unlike for handwritten digits. Applied to training images only.
 * **Each technique tested independently** against the baseline (brief requirement), then one combined run as an extra.
@@ -137,8 +138,8 @@ Every exercise section needs: **architecture and setup → results (table and fi
 | Figure | File | Status |
 |---|---|---|
 | CNN learning curves | `figures/report/ex2_cnn_curves.png` | ✓ Ready |
-| MLP learning curves | `figures/report/ex1_mlp_curves.png` | After Ex1 |
-| MLP vs CNN | `figures/report/ex2_mlp_vs_cnn.png` | After Ex1 |
+| MLP learning curves | `figures/report/ex1_mlp_curves.png` | ✓ Ready |
+| MLP vs CNN | `figures/report/ex2_mlp_vs_cnn.png` | ✓ Ready |
 | Regularisation comparison | `figures/report/ex3_regularisation.png` | After Ex3 |
 | Validation loss by technique | `figures/report/ex3_validation_loss.png` | After Ex3 |
 | Width and depth | `figures/report/ex4_width_depth.png` | After Ex4 |
