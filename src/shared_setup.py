@@ -245,16 +245,19 @@ def evaluate(model, loader):
     return total_loss / total_images, 100 * total_correct / total_images
 
 
-def train_model(model, train_loader, val_loader, name):
+def train_model(model, train_loader, val_loader, name, optimizer=None):
     """
-    Trains the model for EPOCHS epochs with Adam and cross-entropy loss.
+    Trains the model for EPOCHS epochs with cross-entropy loss.
+    The optimiser is Adam with LEARNING_RATE unless another optimiser is passed in
+    (Exercise 1 uses this to compare Adam with SGD).
     After every epoch it evaluates on the validation set.
     Returns a history dictionary with the loss and accuracy of every epoch.
     """
     # Same seed and same batch order in every experiment
     set_seed()
     train_loader.generator.manual_seed(SEED)
-    optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
+    if optimizer is None:
+        optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
 
     history = {"train_loss": [], "val_loss": [], "train_acc": [], "val_acc": []}
     start_time = time.time()
