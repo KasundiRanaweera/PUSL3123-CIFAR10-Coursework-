@@ -2,6 +2,8 @@
 
 Summary of `PUSL3123_Assessment_Brief_26-27.pdf` (Assessment 1: Set Exercises). Check every task against this before opening a Pull Request. If anything here seems to differ from the PDF, the PDF wins.
 
+**Aim of Assessment 1 (from the brief):** investigate how neural network architecture, regularisation, data augmentation and model complexity influence image classification performance. The coursework emphasises **controlled experimentation**, **critical analysis of results**, and understanding the factors that influence performance and generalisation.
+
 ## Submission
 
 | Item | Detail |
