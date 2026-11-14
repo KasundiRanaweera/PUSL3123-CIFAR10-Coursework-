@@ -1,0 +1,9 @@
+# Python packages used by the notebooks and src/make_figures.py.
+# The results in this repository were produced on Google Colab with a T4 GPU,
+# using PyTorch 2.14.1 and torchvision 0.29.1 (printed in Section 1 of each notebook).
+torch==2.14.1
+torchvision==0.29.1
+numpy
+pandas
+matplotlib
+ipython
