@@ -379,6 +379,7 @@ def test_model(model):
     print(f"Validation accuracy: {val_acc:.2f}%")
     print(f"Test accuracy:       {test_acc:.2f}%")
     print(f"Train-test gap:      {train_acc - test_acc:.2f} percentage points")
+    print(f"Loss (training / validation / test): {train_loss:.4f} / {val_loss:.4f} / {test_loss:.4f}")
     return results
 
 
