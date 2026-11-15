@@ -163,10 +163,11 @@ def mlp_vs_cnn(mlp, cnn):
     ax = axes[2]
     bars = ax.bar(["MLP", "CNN"], [mlp["parameters"], cnn["parameters"]], color=[BLUE, ORANGE], width=0.55)
     bar_labels(ax, bars, fmt="{:,.0f}")
-    ax.set(title="Trainable parameters", ylabel="Parameters")
-    ax.set_ylim(0, max(mlp["parameters"], cnn["parameters"]) * 1.15)
+    # Log scale, so the much smaller CNN bar is still visible next to the MLP's
+    ax.set_yscale("log")
+    ax.set(title="Trainable parameters (log scale)", ylabel="Parameters")
+    ax.set_ylim(1e4, max(mlp["parameters"], cnn["parameters"]) * 4)
     ax.grid(axis="x", visible=False)
-    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1e6:.1f}M"))
 
     fig.suptitle("Exercise 2: MLP vs CNN", fontsize=12, x=0.02, ha="left")
     fig.tight_layout()
