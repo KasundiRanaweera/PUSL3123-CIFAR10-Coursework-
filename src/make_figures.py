@@ -189,7 +189,7 @@ def regularisation(runs):
     test = [runs[r]["test_acc"] for r, _ in present]
     gap = [runs[r]["gap"] for r, _ in present]
 
-    fig, (ax_acc, ax_gap) = plt.subplots(1, 2, figsize=(10, 3.6), gridspec_kw={"width_ratios": [1.5, 1]})
+    fig, (ax_acc, ax_gap) = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw={"width_ratios": [1.4, 1]})
     width = 0.36
     x = list(range(len(present)))
     b1 = ax_acc.bar([i - width / 2 - 0.01 for i in x], train, width, color=BLUE, label="Training accuracy")
@@ -205,7 +205,7 @@ def regularisation(runs):
     bars = ax_gap.bar(x, gap, color=BLUE, width=0.55)
     bar_labels(ax_gap, bars)
     ax_gap.set_xticks(x)
-    ax_gap.set_xticklabels(names)
+    ax_gap.set_xticklabels(names, fontsize=9)
     ax_gap.set(title="Generalisation gap (training − test)", ylabel="Percentage points")
     ax_gap.set_ylim(min(0, min(gap)) * 1.4 - 0.5, max(gap) * 1.2)
     ax_gap.axhline(0, color=MUTED, linewidth=1)
@@ -222,11 +222,12 @@ def regularisation(runs):
         epochs = list(range(1, len(val) + 1))
         ax.plot(epochs, val, color=colour, linestyle=style, marker="o", markersize=3,
                 label=name.replace("\n", " "))
-        label_end(ax, epochs[-1], val[-1], name.replace("\n", " "), colour)
     ax.set(title="Exercise 3: validation loss by epoch", xlabel="Epoch", ylabel="Cross-entropy loss")
-    ax.set_xlim(0.5, 27)
+    ax.set_xlim(0.5, 20.5)
+    ax.set_xticks([1, 5, 10, 15, 20])
     ax.set_ylim(bottom=0)
-    ax.legend(loc="upper left")
+    # The curves sit above 0.6, so the empty lower part of the plot holds the legend
+    ax.legend(loc="lower left", ncol=2)
     fig.tight_layout()
     save(fig, "ex3_validation_loss.png")
 

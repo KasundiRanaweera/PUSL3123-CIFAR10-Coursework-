@@ -107,7 +107,18 @@ Every exercise section needs: **architecture and setup → results (table and fi
 
 ## 4. Exercise 3: Regularisation
 
-*(To complete after the Ex3 runs.)*
+**Results (`ex3_*`, final T4 run; baseline retrained in Ex3 and identical to `ex2_cnn`):**
+
+| Model | Train acc. | Val acc. | Test acc. | Gap | Change in test | Lowest val loss (epoch) | Time |
+|---|---:|---:|---:|---:|---:|---|---:|
+| Baseline | 92.57% | 68.98% | 68.46% | 24.11 | — | 0.8424 (6) | 4.8 min |
+| Dropout 0.5 | 84.67% | 74.40% | 75.13% | 9.54 | +6.67 | 0.7342 (20) | 4.7 min |
+| Augmentation | 78.80% | 75.56% | **76.21%** | 2.59 | **+7.75** | 0.6982 (20) | 6.6 min |
+| Dropout + augmentation | 75.95% | 74.14% | 73.49% | **2.46** | +5.03 | 0.7569 (20) | 6.6 min |
+
+**Key findings:** both techniques improve generalisation on their own (augmentation most: gap 24.11 → 2.59); training accuracy falls, so gains come from generalisation, not better fitting; regularised models are still improving at epoch 20; the combined model underfits (validation above training throughout; 67.3% epoch-average training accuracy at epoch 20), so the combination has limited benefit for a 60k-parameter CNN in 20 epochs. More than early stopping: the baseline's best validation accuracy was 71.64% (epoch 7) against 74.40% / 75.56% for dropout / augmentation. Dropout and augmentation differ by only 1.08 points on one seed (T25 seeds needed).
+
+**Figures:** `figures/ex3_comparison.png` (notebook), `figures/ex3_augmentation_examples.png`, `figures/report/ex3_regularisation.png`, `figures/report/ex3_validation_loss.png`.
 
 * **Baseline:** the unchanged Ex2 CNN (`ex2_cnn`: 92.57% train, 68.46% test, gap 24.11).
 * **Dropout:** `nn.Dropout(p=0.5)` before the fully connected layer (as in Lab 05), since that layer holds most parameters and is where memorisation happens. Dropout randomly switches off activations during training, so the network can't rely on any single feature (Srivastava et al., 2014). It is turned off at test time by `model.eval()`.
@@ -140,8 +151,8 @@ Every exercise section needs: **architecture and setup → results (table and fi
 | CNN learning curves | `figures/report/ex2_cnn_curves.png` | ✓ Ready |
 | MLP learning curves | `figures/report/ex1_mlp_curves.png` | ✓ Ready |
 | MLP vs CNN | `figures/report/ex2_mlp_vs_cnn.png` | ✓ Ready |
-| Regularisation comparison | `figures/report/ex3_regularisation.png` | After Ex3 |
-| Validation loss by technique | `figures/report/ex3_validation_loss.png` | After Ex3 |
+| Regularisation comparison | `figures/report/ex3_regularisation.png` | ✓ Ready |
+| Validation loss by technique | `figures/report/ex3_validation_loss.png` | ✓ Ready |
 | Width and depth | `figures/report/ex4_width_depth.png` | After Ex4 |
 
 Regenerate all of them with `python src/make_figures.py` after every new run.
