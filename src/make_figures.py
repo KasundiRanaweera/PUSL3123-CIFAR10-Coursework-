@@ -14,8 +14,9 @@ Run names it expects (set by save_results in each notebook):
     Ex1: ex1_mlp
     Ex2: ex2_cnn                      (also the baseline for Ex3 and Ex4)
     Ex3: ex3_dropout, ex3_augmentation, ex3_combined (optional)
-    Ex4: ex4_width_<filters in conv 1>, e.g. ex4_width_16, ex4_width_32, ex4_width_64
-         ex4_depth_<number of conv layers>, e.g. ex4_depth_2, ex4_depth_3, ex4_depth_4
+    Ex4: ex4_baseline (32, 64 filters, two conv layers), plus
+         ex4_width_<filters in conv 1>, e.g. ex4_width_16, ex4_width_64, ex4_width_128
+         ex4_depth_<number of conv layers>, e.g. ex4_depth_1, ex4_depth_3, ex4_depth_4
 """
 
 import glob
@@ -244,6 +245,8 @@ def width_depth(runs):
             match = re.fullmatch(rf"ex4_{kind}_(\d+)", r)
             if match:
                 points.append((int(match.group(1)), record))
+        if "ex4_baseline" in runs:  # the baseline is the middle point of both series
+            points.append((32 if kind == "width" else 2, runs["ex4_baseline"]))
         groups[kind] = sorted(points, key=lambda p: p[0])
 
     panels = [("val_acc", "Validation accuracy (%)"), ("train_loss", "Final training loss"),
@@ -268,10 +271,16 @@ def width_depth(runs):
                 text = f"{yv:,.0f}" if metric == "parameters" else f"{yv:.2f}" if metric == "train_loss" else f"{yv:.1f}"
                 ax.annotate(text, (xv, yv), xytext=(0, 7), textcoords="offset points",
                             ha="center", fontsize=8, color=INK)
+            if kind == "width":
+                ax.set_xscale("log", base=2)  # each width step doubles the filters
             ax.set_xticks(xs)
+            ax.set_xticklabels([str(x) for x in xs])
+            ax.minorticks_off()
             ax.set(xlabel=xlabel, ylabel=ylabel)
-            if metric == "parameters":
+            if metric == "parameters" and kind == "width":
+                ax.set_yscale("log")  # the widest model has about 18 times the parameters of the narrowest
                 ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1e3:,.0f}k"))
+                ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
             ax.margins(y=0.2)
         axes[row, 0].set_title(f"{kind.capitalize()}: validation accuracy")
         axes[row, 1].set_title(f"{kind.capitalize()}: training loss")
