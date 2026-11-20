@@ -129,19 +129,35 @@ Every exercise section needs: **architecture and setup → results (table and fi
 
 ## 5. Exercise 4: Width and depth
 
-*(To complete after the Ex4 runs.)*
+**Setup:** `FlexibleCNN(channels)` builds the Exercise 2 CNN from a list of filter counts (Conv 3×3 + ReLU + MaxPool per layer, one FC layer). `(32, 64)` is the baseline and reproduces Ex2 exactly (68.46% test). Widths (16, 32), (64, 128), (128, 256); depths 1, 3 and 4 layers (extra layers 64 filters). Same seed, split, Adam 0.001, batch 64, 20 epochs.
 
-* **Widths:** 3 models with increasing filters in every conv layer, e.g. (16, 32), (32, 64) = baseline, (64, 128).
-* **Depths:** 3 models with different numbers of conv layers, e.g. 2 = baseline, 3, 4.
-* **Record:** validation accuracy, final training loss, trainable parameters and training time (computational complexity).
-* **Figure:** `figures/report/ex4_width_depth.png`.
-* **Discussion points:** does more capacity give higher validation accuracy, or just lower training loss (more overfitting)? Diminishing returns? Cost in parameters and time vs accuracy gained.
+| Model | Params | Val acc | Train loss | Test acc | Gap | Time (min) |
+|---|---:|---:|---:|---:|---:|---:|
+| Width 16, 32 | 25,578 | 68.36 | 0.5183 | 68.18 | 13.84 | 4.4 |
+| **Baseline 32, 64** | 60,362 | 68.98 | 0.2135 | 68.46 | 24.11 | 4.4 |
+| Width 64, 128 | 157,578 | 69.88 | 0.1318 | 69.88 | 25.43 | 4.5 |
+| Width 128, 256 | 462,602 | 69.76 | 0.3524 | 70.01 | 17.50 | 4.6 |
+| Depth 1 | 82,826 | 63.46 | 0.4349 | 62.78 | 22.59 | 4.3 |
+| Depth 3 | 66,570 | 71.92 | 0.2038 | 72.29 | 20.21 | 4.7 |
+| Depth 4 | 95,818 | 72.88 | 0.1673 | 72.61 | 21.32 | 4.7 |
+
+**Key findings (full discussion in notebook Section 15):**
+
+* More parameters ≠ better: depth 4 (95,818 params) beats width 128 (462,602) by 3.1 points.
+* Width: diminishing returns (+0.6, +0.9, then nothing); mostly lowers training loss → more memorisation. Width 128 has higher training loss and is still improving at epoch 20 (same LR/epochs may not suit it; one run only).
+* Depth: helps at every step (63.5 → 69.0 → 71.9 → 72.9). Likely reason: receptive field grows (about 4, 10, 22, 32+ pixels), hierarchy of features (Lecture 5). Depth 1 has more params than the baseline but is worst.
+* Overfitting: every model's validation loss is lowest at epochs 6–8 then rises. Gap largest for width 64 (25.43), smallest for width 16 (13.84, because it fits less). Deeper models overfit a little less than the baseline.
+* Time hardly changes (4.3–4.7 min on T4): small models, GPU parallelism, data loading.
+* Next step: combine depth with Ex3 regularisation.
+* Limitations: one seed (T25 adds 3 seeds), depth also shrinks the FC layer, fixed LR and epochs.
+
+**Figures:** `figures/report/ex4_width_depth.png` (report), notebook figures `figures/ex4_width_depth.png` and `figures/ex4_overfitting.png`.
 
 ## 6. Conclusion: points to make
 
 * CNN beats MLP because of convolution, weight sharing and pooling *(confirm with Ex1 numbers)*.
 * The baseline CNN overfits from epoch 6; regularisation *(Ex3 result)*.
-* Capacity vs generalisation trade-off *(Ex4 result)*.
+* Capacity vs generalisation: depth helped far more than width; more parameters mostly meant more overfitting (Ex4).
 * Limitations: one seed per run (add mean ± std from 3 seeds, T25), fixed 20 epochs, small models, no learning-rate schedule.
 
 ## Figures checklist
@@ -153,7 +169,7 @@ Every exercise section needs: **architecture and setup → results (table and fi
 | MLP vs CNN | `figures/report/ex2_mlp_vs_cnn.png` | ✓ Ready |
 | Regularisation comparison | `figures/report/ex3_regularisation.png` | ✓ Ready |
 | Validation loss by technique | `figures/report/ex3_validation_loss.png` | ✓ Ready |
-| Width and depth | `figures/report/ex4_width_depth.png` | After Ex4 |
+| Width and depth | `figures/report/ex4_width_depth.png` | ✓ Ready |
 
 Regenerate all of them with `python src/make_figures.py` after every new run.
 
