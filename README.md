@@ -3,32 +3,39 @@
 Neural network image classification on CIFAR-10 using PyTorch: MLP vs CNN,
 regularisation (dropout, data augmentation), and the effect of model width and depth.
 
-## Structure
+Repository: https://github.com/KasundiRanaweera/PUSL3123-CIFAR10-Coursework-
 
-| Folder | Contents |
+## Contents
+
+| File or folder | Contents |
 |---|---|
-| `docs/` | Assessment brief (PDF) and the requirements and marking checklist |
-| `notebooks/` | One Jupyter notebook per exercise (`Ex1_MLP`, `Ex2_CNN`, `Ex3_Regularisation`, `Ex4_Width_Depth`), plus `Repeat_Runs_Seeds`, which repeats the key models with three seeds |
-| `src/` | Shared setup code used by every notebook (data split, seeds, training and evaluation) |
-| `results/` | Saved metrics (JSON/CSV) from every training run |
-| `figures/` | Charts used in the report |
-| `report/` | Report drafts |
+| `notebooks/Ex1_MLP.ipynb` | Exercise 1: MLP with three trainable layers, design checks, training and validation loss plots |
+| `notebooks/Ex2_CNN.ipynb` | Exercise 2: CNN with three trainable layers, comparison with the MLP |
+| `notebooks/Ex3_Regularisation.ipynb` | Exercise 3: dropout and data augmentation, each against the unchanged baseline, then combined |
+| `notebooks/Ex4_Width_Depth.ipynb` | Exercise 4: three widths and three depths of the CNN, plus the baseline |
+| `notebooks/Repeat_Runs_Seeds.ipynb` | The key models trained again with seeds 1 and 2, to show how much results change with the seed |
+| `src/shared_setup.py` | Reference copy of Sections 1 to 7, which are the same in every notebook (data loading, split, seeds, training and evaluation functions). Each notebook contains this code itself, so it runs on its own |
+| `src/make_figures.py` | Draws the report figures (`figures/report/fig01` to `fig11`, numbered as in the report) and `results/report_tables.md` from the saved results |
+| `results/` | Saved settings, final results and per-epoch history of every training run (JSON), the seed summary (`results/seeds/`) and the MLP design checks (`results/design/`) |
+| `figures/` | Figures saved by the notebooks; `figures/report/` holds the figures used in the report |
+| `requirements.txt` | Python packages and the versions used |
+| `git_history.txt` | Every commit in the repository, with date, author and message |
 
 ## How to reproduce the results
 
 The notebooks were run on Google Colab with a free T4 GPU. On a T4, Ex1 takes about 25 minutes, Ex2 about 10, Ex3 about 25, Ex4 about 35 and `Repeat_Runs_Seeds` about 95.
 
-1. Open a notebook in Google Colab (*File → Open notebook → GitHub*), for example `notebooks/Ex1_MLP.ipynb`.
+1. Open a notebook in Google Colab: *File → Open notebook → GitHub* (from the repository), or *File → Upload notebook* (from this ZIP).
 2. Choose *Runtime → Change runtime type → T4 GPU*.
-3. Choose *Runtime → Restart session and run all*. Allow Google Drive access when asked: results, figures and model weights are saved to `MyDrive/PUSL3123-CIFAR10/`.
-4. Run the notebooks in order. `Ex2_CNN.ipynb` loads the results and weights saved by `Ex1_MLP.ipynb`, so Ex1 must be run first in the same Drive folder. `Repeat_Runs_Seeds.ipynb` reads the seed-42 results of all four exercises, so run it last.
+3. Choose *Runtime → Restart session and run all*. Allow Google Drive access when asked: results, figures and model weights are saved to `MyDrive/PUSL3123-CIFAR10/`. If access is declined, the notebook saves to the Colab session instead.
+4. Run the notebooks in order, Ex1 to Ex4, then `Repeat_Runs_Seeds`. `Ex2_CNN.ipynb` loads the MLP saved by Ex1; if it is not found, Ex2 retrains the same MLP first (about 4 minutes). `Repeat_Runs_Seeds.ipynb` reads the seed-42 results of the four exercises; any that are missing are trained again with seed 42.
 
 CIFAR-10 is downloaded automatically by `torchvision` on the first run.
 
 To run locally instead, install the packages in `requirements.txt` (`pip install -r requirements.txt`) and open the notebooks in Jupyter. Training on a CPU is much slower.
 
-To regenerate the report figures and `results/report_tables.md` from the saved results, run `python src/make_figures.py`.
+To redraw the report figures and `results/report_tables.md` from the saved results, run `python src/make_figures.py` from this folder.
 
 ## Repeatability
 
-Every notebook uses seed 42, the same 45,000 / 5,000 training and validation split, and deterministic GPU settings, so re-running a notebook on the same setup gives the same numbers. To show how much results change with the seed alone, `Repeat_Runs_Seeds.ipynb` trains the key models again with seeds 1 and 2 (same split) and reports the mean and standard deviation over the three seeds. Results may still differ slightly on different hardware or with different PyTorch or CUDA versions.
+Every notebook uses seed 42, the same 45,000 / 5,000 training and validation split, and deterministic GPU settings, so re-running a notebook on the same setup gives the same numbers. The test set is used only once per finished model. To show how much results change with the seed alone, `Repeat_Runs_Seeds.ipynb` trains the key models again with seeds 1 and 2 (same split) and reports the mean and standard deviation over the three seeds. Results may still differ slightly on different hardware or with different PyTorch or CUDA versions.

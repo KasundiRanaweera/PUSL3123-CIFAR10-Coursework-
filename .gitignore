@@ -18,3 +18,6 @@ results/summary.csv
 
 # Local model checkpoints folder
 checkpoints/
+
+# Commit list made for the submission ZIP (regenerated before submitting)
+git_history.txt
