@@ -153,12 +153,33 @@ Every exercise section needs: **architecture and setup → results (table and fi
 
 **Figures:** `figures/report/ex4_width_depth.png` (report), notebook figures `figures/ex4_width_depth.png` and `figures/ex4_overfitting.png`.
 
+## Repeat runs with three seeds (T25, `Repeat_Runs_Seeds.ipynb`)
+
+Seeds 42, 1, 2; same split. Seed 42 check reproduces Ex2 exactly. Use these mean ± std values in the report tables (or cite them next to the seed-42 numbers).
+
+| Model | Val acc (%) | Test acc (%) | Gap (points) |
+|---|---:|---:|---:|
+| MLP | 50.87 ± 0.14 | 51.04 ± 0.12 | 32.65 ± 0.66 |
+| CNN (baseline) | 68.99 ± 0.81 | 68.95 ± 0.57 | 23.42 ± 1.03 |
+| CNN + dropout | 74.54 ± 0.26 | 75.03 ± 0.55 | 9.68 ± 0.50 |
+| CNN + augmentation | 74.43 ± 1.21 | 75.28 ± 1.53 | 2.24 ± 0.42 |
+| CNN + dropout + augmentation | 73.71 ± 0.38 | 73.75 ± 0.27 | 1.98 ± 0.41 |
+| Width 64, 128 | 69.67 ± 0.69 | 69.67 ± 0.31 | 25.93 ± 0.51 |
+| Width 128, 256 | 70.07 ± 0.43 | 70.32 ± 0.32 | 18.66 ± 4.59 |
+| Depth 3 | 72.86 ± 0.83 | 72.69 ± 0.35 | 20.72 ± 0.85 |
+| Depth 4 | 73.05 ± 0.32 | 72.82 ± 0.33 | 21.87 ± 1.00 |
+
+* All main conclusions hold. Not confirmed: augmentation > dropout in accuracy (tied; augmentation only wins on the gap) and depth 4 > depth 3 (tied).
+* Width 128 training is unstable across seeds (final training loss 0.35 / 0.17 / 0.42).
+* Ex1 hidden sizes (validation, seed 42): (256,128) best 52.64%, (512,256) 51.78%, (1024,512) 52.26%: under 1 point apart, so size is not the MLP's limit.
+* Figure: `figures/seeds_validation_accuracy.png`.
+
 ## 6. Conclusion: points to make
 
 * CNN beats MLP because of convolution, weight sharing and pooling *(confirm with Ex1 numbers)*.
 * The baseline CNN overfits from epoch 6; regularisation *(Ex3 result)*.
 * Capacity vs generalisation: depth helped far more than width; more parameters mostly meant more overfitting (Ex4).
-* Limitations: one seed per run (add mean ± std from 3 seeds, T25), fixed 20 epochs, small models, no learning-rate schedule.
+* Limitations: three seeds only for the key models, fixed 20 epochs, small models, no learning-rate schedule.
 
 ## Figures checklist
 
@@ -170,6 +191,7 @@ Every exercise section needs: **architecture and setup → results (table and fi
 | Regularisation comparison | `figures/report/ex3_regularisation.png` | ✓ Ready |
 | Validation loss by technique | `figures/report/ex3_validation_loss.png` | ✓ Ready |
 | Width and depth | `figures/report/ex4_width_depth.png` | ✓ Ready |
+| Seed spread | `figures/seeds_validation_accuracy.png` | ✓ Ready |
 
 Regenerate all of them with `python src/make_figures.py` after every new run.
 
