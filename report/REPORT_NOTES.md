@@ -147,7 +147,8 @@ Every exercise section needs: **architecture and setup → results (table and fi
 * Width: diminishing returns (+0.6, +0.9, then nothing); mostly lowers training loss → more memorisation. Width 128 has higher training loss and is still improving at epoch 20 (same LR/epochs may not suit it; one run only).
 * Depth: helps at every step (63.5 → 69.0 → 71.9 → 72.9). Likely reason: receptive field grows (about 4, 10, 22, 32+ pixels), hierarchy of features (Lecture 5). Depth 1 has more params than the baseline but is worst.
 * Overfitting: every model's validation loss is lowest at epochs 6–8 then rises. Gap largest for width 64 (25.43), smallest for width 16 (13.84, because it fits less). Deeper models overfit a little less than the baseline.
-* Time hardly changes (4.3–4.7 min on T4): small models, GPU parallelism, data loading.
+* Computational cost (multiply–adds per image, Ex4 Section 8): baseline 5.6 M, width 16 1.6 M, width 64 20.7 M, width 128 79.2 M (14×), depth 1 1.0 M, depth 3 8.0 M, depth 4 8.6 M (1.5×). Depth: +4 points for 1.5× compute; width: +1 point for 14×.
+* Time hardly changes (4.3–4.7 min on T4): small models, GPU parallelism, data loading hide the extra computation.
 * Next step: combine depth with Ex3 regularisation.
 * Limitations: one seed (T25 adds 3 seeds), depth also shrinks the FC layer, fixed LR and epochs.
 
