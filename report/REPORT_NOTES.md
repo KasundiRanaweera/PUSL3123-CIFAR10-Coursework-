@@ -83,7 +83,7 @@ Every exercise section needs: **architecture and setup → results (table and fi
 | Lowest validation loss | epoch 6 (0.842) |
 | Final validation loss (epoch 20) | 1.326 |
 | Final training loss (clean images) | 0.214 |
-| Training time (T4 GPU) | 4.5 min (MLP: 4.1 min) |
+| Training time (T4 GPU) | 4.3 min (MLP: 4.1 to 4.6 min) |
 
 **Figure:** `figures/report/ex2_cnn_curves.png` (Figure: CNN learning curves, epoch 6 marked).
 
@@ -100,7 +100,7 @@ Every exercise section needs: **architecture and setup → results (table and fi
 * **Weight sharing:** the same filter is applied at every position, so a pattern learned in one place is recognised anywhere. This needs far fewer parameters than a fully connected layer (Conv 1 has only 896).
 * **Hierarchy:** Conv 1 finds simple patterns; Conv 2 combines them into more complex shapes (the "automatic feature extractor" in LeCun et al., 1998; Lecture 5).
 * **Pooling:** keeps the strongest response in each region, adding some tolerance to small shifts and halving the size of the feature maps.
-* **Result:** CNN 68.46% vs MLP 50.95% test accuracy (+17.51 points) with 28.3 times fewer parameters. Better on every class (+7.6 dog to +24.8 deer). Main confusions: dog↔cat, truck→car, bird→deer, ship→plane. About 3.3 times more multiply-adds per image (5.6M vs 1.7M), yet similar T4 training time (4.5 vs 4.1 min). An accidental CPU run gave 69.10% in 16.1 min: shows hardware affects time a lot and results slightly.
+* **Result:** CNN 68.46% vs MLP 50.95% test accuracy (+17.51 points) with 28.3 times fewer parameters. Better on every class (+7.6 dog to +24.8 deer). Main confusions: dog↔cat, truck→car, bird→deer, ship→plane. About 3.3 times more multiply-adds per image (5.6M vs 1.7M), yet similar T4 training time (4.3 vs 4.1 to 4.6 min). An accidental CPU run gave 69.10% in 16.1 min: shows hardware affects time a lot and results slightly.
 * **Visual evidence:** Conv 1 filters = small colour/contrast detectors; Conv 1 maps follow the horse's edges; Conv 2 maps are sparser and respond to parts (legs, ground); MLP FC1 weights are noisy whole-image templates.
 
 **Ex2 figures (in `figures/`):** `ex2_mlp_vs_cnn.png`, `ex2_per_class.png` (per-class bars + confusion matrix), `ex2_conv1_filters.png`, `ex2_feature_maps.png`, `ex2_mlp_fc1_weights.png`.

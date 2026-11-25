@@ -7,7 +7,7 @@
   "learning_rate": 0.001,
   "batch_size": 64,
   "seed": 42,
-  "train_time_s": 280.9,
+  "train_time_s": 268.3,
   "train_loss": 0.2038,
   "train_acc": 92.4956,
   "val_loss": 1.2107,
@@ -104,6 +104,6 @@
       73.52,
       71.92
     ],
-    "train_time": 280.8962559700012
+    "train_time": 268.3218631744385
   }
 }
