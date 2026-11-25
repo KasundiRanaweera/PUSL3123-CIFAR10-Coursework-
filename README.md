@@ -30,7 +30,7 @@ The notebooks were run on Google Colab with a free T4 GPU. On a T4, Ex1 takes ab
 3. Choose *Runtime → Restart session and run all*. Allow Google Drive access when asked: results, figures and model weights are saved to `MyDrive/PUSL3123-CIFAR10/`. If access is declined, the notebook saves to the Colab session instead.
 4. Run the notebooks in order, Ex1 to Ex4, then `Repeat_Runs_Seeds`. `Ex2_CNN.ipynb` loads the MLP saved by Ex1; if it is not found, Ex2 retrains the same MLP first (about 4 minutes). `Repeat_Runs_Seeds.ipynb` reads the seed-42 results of the four exercises; any that are missing are trained again with seed 42.
 
-CIFAR-10 is downloaded automatically by `torchvision` on the first run.
+CIFAR-10 is downloaded automatically by `torchvision` on the first run. Each notebook downloads it again into the Colab session (about 170 MB), so every notebook can be run on its own in a fresh session; the data is not stored on Drive or in this repository.
 
 To run locally instead, install the packages in `requirements.txt` (`pip install -r requirements.txt`) and open the notebooks in Jupyter. Training on a CPU is much slower.
 
