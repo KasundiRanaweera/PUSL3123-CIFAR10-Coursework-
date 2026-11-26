@@ -14,7 +14,7 @@ Repository: https://github.com/KasundiRanaweera/PUSL3123-CIFAR10-Coursework-
 | `notebooks/Ex3_Regularisation.ipynb` | Exercise 3: dropout and data augmentation, each against the unchanged baseline, then combined; checks of the dropout rate and placement and of each part of the augmentation |
 | `notebooks/Ex4_Width_Depth.ipynb` | Exercise 4: three widths and three depths of the CNN, plus the baseline |
 | `notebooks/Repeat_Runs_Seeds.ipynb` | The key models trained again with seeds 1 and 2, to show how much results change with the seed |
-| `src/shared_setup.py` | Reference copy of Sections 1 to 7, which are the same in every notebook (data loading, split, seeds, training and evaluation functions). Each notebook contains this code itself, so it runs on its own |
+| `src/shared_setup.py` | Reference copy of Sections 1 to 7, which are the same in every notebook (data loading, split, seeds, training and evaluation functions), without the Colab-only Google Drive connection. Each notebook contains this code itself, so it runs on its own |
 | `src/make_figures.py` | Draws the report figures (`figures/report/fig01` to `fig11`, numbered as in the report) and `results/report_tables.md` from the saved results |
 | `results/` | Saved settings, final results and per-epoch history of every training run (JSON), the seed summary (`results/seeds/`) and the design checks for the Exercise 1 MLP and the Exercise 3 dropout and augmentation settings (`results/design/`) |
 | `figures/` | Figures saved by the notebooks; `figures/report/` holds the figures used in the report |

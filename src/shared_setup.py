@@ -3,7 +3,9 @@ Shared setup for PUSL3123 Assessment 1.
 
 This is the same code as Sections 1-7 of every exercise notebook:
 settings, data loading, the training/validation split, DataLoaders
-and the helper functions used by all experiments.
+and the helper functions used by all experiments. The only part left out
+is the Google Drive connection at the start of Section 1, which works only
+in Colab and decides where outputs are saved.
 """
 
 import os
