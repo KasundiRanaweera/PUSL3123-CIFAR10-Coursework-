@@ -19,11 +19,11 @@ Repository: https://github.com/KasundiRanaweera/PUSL3123-CIFAR10-Coursework-
 | `results/` | Saved settings, final results and per-epoch history of every training run (JSON), the seed summary (`results/seeds/`) and the design checks for the Exercise 1 MLP and the Exercise 3 dropout settings (`results/design/`) |
 | `figures/` | Figures saved by the notebooks; `figures/report/` holds the figures used in the report |
 | `requirements.txt` | Python packages and the versions used |
-| `git_history.txt` | Every commit in the repository, with date, author and message |
+| `git_history.txt` | Every commit in the repository, with date, author and message (in the submission ZIP; made from this repository with `git log`) |
 
 ## How to reproduce the results
 
-The notebooks were run on Google Colab with a free T4 GPU. On a T4, Ex1 takes about 25 minutes, Ex2 about 10, Ex3 about 25, Ex4 about 35 and `Repeat_Runs_Seeds` about 95.
+The notebooks were run on Google Colab with a free T4 GPU. On a T4, training takes about 30 minutes for Ex1, 5 for Ex2 (10 if the MLP has to be retrained), 30 for Ex3, 35 for Ex4 and 95 for `Repeat_Runs_Seeds` if every run is trained from scratch. Downloading CIFAR-10 at the start of each notebook adds 10 to 30 minutes on Colab, depending on the connection.
 
 1. Open a notebook in Google Colab: *File → Open notebook → GitHub* (from the repository), or *File → Upload notebook* (from this ZIP).
 2. Choose *Runtime → Change runtime type → T4 GPU*.
