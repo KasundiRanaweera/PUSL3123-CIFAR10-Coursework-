@@ -378,15 +378,18 @@ def fig_ex1_curves(mlp):
 
 
 def fig_ex2_val_loss(mlp, cnn):
-    """Figure 2: validation loss by epoch, MLP against CNN."""
-    fig, ax = plt.subplots(figsize=(PRINT_WIDTH, 2.6))
-    for record, name, colour, style in [(mlp, "MLP", BLUE, "-"), (cnn, "CNN", ORANGE, "--")]:
-        val = record["history"]["val_loss"]
-        ax.plot(_epochs(val), val, color=colour, linestyle=style, marker="o", markersize=3, label=name)
-    _style_epoch_axis(ax, len(val))
-    ax.set(ylabel="Validation loss (cross-entropy)")
-    ax.set_ylim(bottom=0)
-    ax.legend(loc="lower right")
+    """Figure 2: training and validation loss by epoch, MLP against CNN, on the same scale."""
+    fig, (ax_train, ax_val) = plt.subplots(1, 2, figsize=(PRINT_WIDTH, 2.7), sharey=True)
+    for ax, key, title in [(ax_train, "train_loss", "Training loss (mean over each epoch)"),
+                           (ax_val, "val_loss", "Validation loss")]:
+        for record, name, colour, style in [(mlp, "MLP", BLUE, "-"), (cnn, "CNN", ORANGE, "--")]:
+            values = record["history"][key]
+            ax.plot(_epochs(values), values, color=colour, linestyle=style, marker="o", markersize=3, label=name)
+        _style_epoch_axis(ax, len(values))
+        ax.set_title(title)
+    ax_train.set(ylabel="Cross-entropy loss")
+    ax_train.set_ylim(bottom=0)
+    ax_val.legend(loc="lower right")
     fig.tight_layout()
     save(fig, "fig02_ex2_val_loss.png")
 
